@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitwise - Choose Your Recipe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container choice-page">
+        <!-- Title -->
+        <h1 class="choice-title">PICK YOUR CHOICE</h1>
+
+        <!-- Choices List Container -->
+        <div class="choices-list">
+            <!-- Choice 1 -->
+            <div class="choice-item" data-choice="0" data-src="photos/1.jpeg">
+                <div class="choice-info-box">
+                    <img src="photos/1.jpeg" alt="Choice 1" class="choice-image">
+                    <p class="choice-label">Choose the better option for smarter health!</p>
+                </div>
+            </div>
+
+            <!-- Choice 2 -->
+            <div class="choice-item" data-choice="1" data-src="photos/2.jpeg">
+                <div class="choice-info-box">
+                    <img src="photos/2.jpeg" alt="Choice 2" class="choice-image">
+                    <p class="choice-label">Guess the calories in your favorite menu! Know the facts, choose wisely!</p>
+                </div>
+            </div>
+
+            <!-- Choice 3 -->
+            <div class="choice-item" data-choice="2" data-src="photos/3.jpeg">
+                <div class="choice-info-box">
+                    <img src="photos/3.jpeg" alt="Choice 3" class="choice-image">
+                    <p class="choice-label">Truth of false? Lets discover the truth about food together!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Button -->
+        <button class="start-button" id="startBtn">START</button>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const choiceItems = document.querySelectorAll('.choice-item');
+        let selectedChoice = null;
+
+        const images = [
+            { src: 'photos/1.jpeg', label: 'Choose the better option for smarter health!' },
+            { src: 'photos/2.jpeg', label: 'Guess the calories in your favorite menu! Know the facts, choose wisely!' },
+            { src: 'photos/3.jpeg', label: 'Truth of false? Lets discover the truth about food together!' }
+        ];
+
+        choiceItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove active class from all items
+                choiceItems.forEach(i => i.classList.remove('active'));
+                // Add active class to clicked item
+                item.classList.add('active');
+                // Store selected choice
+                selectedChoice = parseInt(item.getAttribute('data-choice'));
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            if (selectedChoice !== null) {
+                // Save selected choice to localStorage
+                localStorage.setItem('selectedChoice', JSON.stringify(images[selectedChoice]));
+                
+                // Route to different pages based on selected choice
+                if (selectedChoice === 0) {
+                    // First choice: Go to game page
+                    window.location.href = 'games/game.html';
+                } else if (selectedChoice === 1) {
+                    // Second choice: Go to calories page
+                    window.location.href = 'games/calories.html';
+                } else if (selectedChoice === 2) {
+                    // Third choice: Go to truth or false page
+                    window.location.href = 'games/truthorfalse.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

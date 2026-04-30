@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitwise - Pick Your Veggies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container veggies-page">
+        <!-- Title -->
+        <h1 class="veggies-title">PICK YOUR VEGGIES</h1>
+
+        <!-- Veggies Grid -->
+        <div class="veggies-grid">
+            <div class="veggie-card" data-veggie="broccoli">
+                <img src="photos/broccoli.png" alt="Broccoli">
+            </div>
+            <div class="veggie-card" data-veggie="carrot">
+                <img src="photos/carrot.png" alt="Carrot">
+            </div>
+            <div class="veggie-card" data-veggie="pinkpepper">
+                <img src="photos/pinkpepper.png" alt="Pink Pepper">
+            </div>
+            <div class="veggie-card" data-veggie="garlic">
+                <img src="photos/garlic.png" alt="Garlic">
+            </div>
+            <div class="veggie-card" data-veggie="mushroom">
+                <img src="photos/mushroom.png" alt="Mushroom">
+            </div>
+            <div class="veggie-card" data-veggie="cabbage">
+                <img src="photos/cabbage.png" alt="Cabbage">
+            </div>
+        </div>
+
+        <!-- Next Button -->
+        <button class="next-button" id="nextBtn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        const veggieCards = document.querySelectorAll('.veggie-card');
+        const nextBtn = document.getElementById('nextBtn');
+        let selectedVeggies = JSON.parse(localStorage.getItem('selectedVeggies')) || [];
+
+        // Restore selected veggies on page load
+        selectedVeggies.forEach(veggie => {
+            const card = document.querySelector(`[data-veggie="${veggie}"]`);
+            if (card) {
+                card.classList.add('selected');
+            }
+        });
+
+        veggieCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const veggie = card.getAttribute('data-veggie');
+                
+                // Remove selected class from all cards
+                veggieCards.forEach(c => c.classList.remove('selected'));
+                
+                // Add selected class to clicked card
+                card.classList.add('selected');
+                selectedVeggies = [veggie];
+                localStorage.setItem('selectedVeggies', JSON.stringify(selectedVeggies));
+            });
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const userName = localStorage.getItem('userName');
+            if (userName) {
+                window.location.href = 'result.html';
+            } else {
+                alert('Please go back and enter a name');
+            }
+        });
+    </script>
+</body>
+</html>

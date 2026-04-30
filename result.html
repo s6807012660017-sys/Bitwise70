@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitwise - Your Selection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container result-page">
+        <!-- Title -->
+        <h1 class="result-title">YOUR SELECTION</h1>
+
+        <!-- Result Card -->
+        <div class="result-card">
+            <!-- User Name -->
+            <div class="result-name" id="resultName"></div>
+
+            <!-- Selected Veggies -->
+            <div class="result-section">
+                <h2 class="result-label">Selected Veggies:</h2>
+                <div class="result-veggies" id="resultVeggies"></div>
+            </div>
+        </div>
+
+        <!-- Next Button -->
+        <button class="next-button-result" id="continueBtn">CONTINUE</button>
+    </div>
+
+    <script>
+        const resultName = document.getElementById('resultName');
+        const resultVeggies = document.getElementById('resultVeggies');
+        const continueBtn = document.getElementById('continueBtn');
+
+        function displayResults() {
+            const userName = localStorage.getItem('userName') || 'Guest';
+            const selectedVeggies = JSON.parse(localStorage.getItem('selectedVeggies')) || [];
+
+            // Display name
+            resultName.textContent = userName;
+
+            // Display veggies
+            if (selectedVeggies.length > 0) {
+                let veggiesHTML = '<div class="result-veggie-list">';
+                selectedVeggies.forEach(veggie => {
+                    const displayName = veggie.charAt(0).toUpperCase() + veggie.slice(1);
+                    veggiesHTML += `
+                        <div class="result-veggie-item">
+                            <img src="photos/${veggie}.png" alt="${veggie}" onerror="this.src='photos/carrot.png'">
+                            <span>${displayName}</span>
+                        </div>
+                    `;
+                });
+                veggiesHTML += '</div>';
+                resultVeggies.innerHTML = veggiesHTML;
+            } else {
+                resultVeggies.innerHTML = '<p class="no-selection">No veggies selected</p>';
+            }
+        }
+
+        continueBtn.addEventListener('click', () => {
+            window.location.href = 'choice.html';
+        });
+
+        // Initialize on page load
+        displayResults();
+    </script>
+</body>
+</html>

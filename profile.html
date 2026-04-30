@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitewise - Your Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container profile-page">
+        <!-- Profile Card -->
+        <div class="profile-card">
+            <h1 class="profile-title">YOUR PROFILE</h1>
+            
+            <div class="profile-info">
+                <h2 class="profile-name" id="profileName"></h2>
+                
+                <h3 class="profile-subtitle">Selected Veggies</h3>
+                <div class="profile-veggies">
+                    <div id="selectedVeggiesContainer"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="profile-actions">
+                <button class="profile-btn reset-btn" id="resetBtn">Reset</button>
+                <button class="profile-btn submit-btn" id="submitBtn">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const profileName = document.getElementById('profileName');
+        const selectedVeggiesContainer = document.getElementById('selectedVeggiesContainer');
+        const resetBtn = document.getElementById('resetBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const userName = localStorage.getItem('userName');
+        const selectedVeggies = JSON.parse(localStorage.getItem('selectedVeggies')) || [];
+
+        // Display user name
+        if (userName) {
+            profileName.textContent = userName;
+        }
+
+        // Display selected veggies
+        if (selectedVeggies.length === 0) {
+            selectedVeggiesContainer.innerHTML = '<p class="no-veggies">No veggies selected</p>';
+        } else {
+            selectedVeggies.forEach(veggie => {
+                const veggieDiv = document.createElement('div');
+                veggieDiv.className = 'profile-veggie-item';
+                veggieDiv.innerHTML = `
+                    <img src="photos/${veggie}.png" alt="${veggie}">
+                    <span>${veggie.charAt(0).toUpperCase() + veggie.slice(1)}</span>
+                `;
+                selectedVeggiesContainer.appendChild(veggieDiv);
+            });
+        }
+
+        resetBtn.addEventListener('click', () => {
+            localStorage.removeItem('userName');
+            localStorage.removeItem('selectedVeggies');
+            window.location.href = 'challenge.html';
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const profileData = {
+                name: userName,
+                veggies: selectedVeggies,
+                timestamp: new Date().toLocaleString()
+            };
+            console.log('Profile submitted:', profileData);
+            alert(`Profile submitted for ${userName}!\nVeggies: ${selectedVeggies.join(', ')}`);
+            localStorage.removeItem('userName');
+            localStorage.removeItem('selectedVeggies');
+            window.location.href = 'challenge.html';
+        });
+    </script>
+</body>
+</html>

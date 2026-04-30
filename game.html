@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitwise - Game</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="timer-bar-container">
+        <div class="timer-bar" id="timerBar"></div>
+    </div>
+
+    <div class="container game-page">
+        <!-- Title -->
+        <h1 class="game-title" id="questionTitle">Which of the following is the best option for a breakfast that provides sustained energy?</h1>
+
+        <!-- Game Container -->
+        <div class="game-container" id="gameContainer">
+            <button class="game-option yellow-option" data-option="1">A sugary glazed donut</button>
+            <button class="game-option green-option" data-option="2">A bowl of whole-grain oatmeal with fresh berries</button>
+            <button class="game-option yellow-option" data-option="3">A large glass of sweetened, store-bought fruit juice</button>
+            <button class="game-option green-option" data-option="4">A slice of white toast with margarine</button>
+        </div>
+    </div>
+
+    <div class="correct-overlay" id="correctOverlay"></div>
+    <div class="wrong-overlay" id="wrongOverlay"></div>
+
+    <script>
+        const questions = [
+            {
+                title: "Which of the following is the best option for a breakfast that provides sustained energy?",
+                options: [
+                    "A sugary glazed donut",
+                    "A bowl of whole-grain oatmeal with fresh berries",
+                    "A large glass of sweetened, store-bought fruit juice",
+                    "A slice of white toast with margarine"
+                ],
+                correctAnswer: 2 // Index 2 is the second option (0-indexed)
+            },
+            {
+                title: "If you are craving a crunchy midday snack, which is the smartest choice for your health?",
+                options: [
+                    "Handful of unsalted almonds",
+                    "Bag of potato chips",
+                    "Chocolate bar",
+                    "Crackers"
+                ],
+                correctAnswer: 1 // Index 1 is the first option (0-indexed)
+            },
+            {
+                title: "When ordering a protein for your lunch, which preparation method is generally the healthiest?",
+                options: [
+                    "Deep-fried ",
+                    "Pan-fried in heavy butter",
+                    "Griled or baked",
+                    "Breaded and fried"
+                ],
+                correctAnswer: 3
+            },
+            {
+                title: "Which beverage is the best choice to keep you hydrated throughout the day without adding empty calories?",
+                options: [
+                    "Regular cola",
+                    "Sweetened iced tea",
+                    "Energy drink",
+                    "Sparkling water with a slice of lemon"
+                ],
+                correctAnswer: 4
+            },
+            {
+                title: "Which side dish provides the most dietary fiber and essential nutrients?",
+                options: [
+                    "French fries",
+                    "Steamed broccoli",
+                    "Macaroni and cheese",
+                    "Fried chicken"
+                ],
+                correctAnswer: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let selectedOption = null;
+        let timerInterval = null;
+        let timeRemaining = 15;
+        const TOTAL_TIME = 15;
+
+        function startTimer() {
+            timeRemaining = TOTAL_TIME;
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerBar();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    // Time's up - move to next question
+                    moveToNextQuestion();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+        }
+
+        function updateTimerBar() {
+            const timerBar = document.getElementById('timerBar');
+            const percentage = (timeRemaining / TOTAL_TIME) * 100;
+            
+            timerBar.style.width = percentage + '%';
+            
+            // Change color based on time remaining
+            if (timeRemaining > 6.67) {
+                // Green zone (70-100%)
+                timerBar.style.background = 'linear-gradient(90deg, #2ACE7C 0%, #20B870 100%)';
+            } else if (timeRemaining > 3.33) {
+                // Yellow zone (30-70%)
+                timerBar.style.background = 'linear-gradient(90deg, #FFD93D 0%, #FFEB6B 100%)';
+            } else {
+                // Red zone (0-30%)
+                timerBar.style.background = 'linear-gradient(90deg, #FF4343 0%, #E63232 100%)';
+            }
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionTitle').textContent = question.title;
+            
+            const gameContainer = document.getElementById('gameContainer');
+            gameContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const buttonClass = index % 2 === 0 ? 'yellow-option' : 'green-option';
+                const button = document.createElement('button');
+                button.className = `game-option ${buttonClass}`;
+                button.setAttribute('data-option', index + 1);
+                button.setAttribute('data-answer-index', index);
+                button.textContent = option;
+                button.addEventListener('click', handleOptionClick);
+                gameContainer.appendChild(button);
+            });
+            
+            selectedOption = null;
+            startTimer();
+        }
+
+        function moveToNextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                // All questions completed
+                stopTimer();
+                document.getElementById('questionTitle').textContent = "Congratulations! You answered all questions correctly!";
+                document.getElementById('gameContainer').innerHTML = '<p style="text-align: center; color: #2ACE7C; font-size: 18px; font-weight: 600;">Quiz Completed!</p>';
+            }
+        }
+
+        function handleOptionClick(e) {
+            const gameOptions = document.querySelectorAll('.game-option');
+            gameOptions.forEach(opt => opt.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            const selectedAnswerIndex = parseInt(e.target.getAttribute('data-answer-index'));
+            const correctAnswerIndex = questions[currentQuestion].correctAnswer - 1;
+            
+            selectedOption = e.target.getAttribute('data-option');
+            
+            stopTimer();
+            
+            // Check if answer is correct
+            if (selectedAnswerIndex === correctAnswerIndex) {
+                // Correct answer - show green overlay and load next question
+                const overlay = document.getElementById('correctOverlay');
+                overlay.style.display = 'block';
+                
+                // Hide overlay and load next question after 1 second
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    moveToNextQuestion();
+                }, 1000);
+            } else {
+                // Wrong answer - show red overlay
+                const wrongOverlay = document.getElementById('wrongOverlay');
+                wrongOverlay.style.display = 'block';
+                
+                // Hide overlay after 1 second and reset
+                setTimeout(() => {
+                    wrongOverlay.style.display = 'none';
+                    // Reset button opacity and start timer again
+                    const gameOptions = document.querySelectorAll('.game-option');
+                    gameOptions.forEach(opt => opt.style.opacity = '1');
+                    startTimer();
+                }, 1000);
+            }
+        }
+
+        // Load the first question
+        loadQuestion();
+    </script>
+</body>
+</html>
